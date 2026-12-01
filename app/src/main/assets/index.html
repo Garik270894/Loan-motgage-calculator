@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="hy">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101b33">
+<title>Վարկ և Հիփոթեք</title>
+<style>
+:root{--bg:#f3f6fb;--card:#fff;--ink:#17233b;--muted:#69758b;--blue:#2459d3;--line:#e4eaf3;--green:#11845b;--red:#b54747}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,"Noto Sans Armenian",sans-serif}
+header{background:linear-gradient(135deg,#101b33,#203f79);color:white;padding:22px 18px 18px;border-radius:0 0 24px 24px}
+header h1{font-size:23px;margin:0 0 5px}header p{margin:0;color:#cbd7f0;font-size:13px}
+nav{display:flex;gap:8px;overflow:auto;padding:14px 12px 5px;position:sticky;top:0;background:var(--bg);z-index:3}
+nav button{border:1px solid var(--line);background:white;border-radius:22px;padding:10px 14px;white-space:nowrap;color:var(--ink);font-weight:650}
+nav button.active{background:var(--blue);color:white;border-color:var(--blue)}
+main{max-width:760px;margin:auto;padding:10px 13px 38px}.panel{display:none}.panel.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:10px 0;box-shadow:0 3px 14px #1b37600a}
+h2{font-size:19px;margin:2px 0 13px}h3{font-size:15px;margin:0 0 12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}.field{margin:10px 0}.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
+input,select{width:100%;border:1px solid #d7dfeb;background:#fff;border-radius:11px;padding:12px;font-size:16px;color:var(--ink);outline:none}
+input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px #2459d31a}
+button.primary,.add{background:var(--blue);color:white;border:0;border-radius:12px;padding:13px 16px;font-size:15px;font-weight:700;width:100%;margin-top:9px}
+.add{background:#edf2ff;color:var(--blue);border:1px dashed #a8bdf5}
+.result{background:#edf4ff;border-radius:14px;padding:14px;margin-top:13px}
+.result .big{font-size:27px;font-weight:800;color:#184dbb;letter-spacing:-.5px}
+.muted{color:var(--muted);font-size:12px}.row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}.row:last-child{border:0}
+.toggle{display:flex;align-items:center;gap:9px;margin:12px 0}.toggle input{width:18px;height:18px}
+.loanitem{border:1px solid var(--line);padding:12px;border-radius:13px;margin:10px 0}
+.loanitem .remove{float:right;background:#fff0f0;color:var(--red);border:0;border-radius:8px;padding:5px 9px}
+.good{color:var(--green)}.warn{color:#9b6412}
+small.note{display:block;color:var(--muted);line-height:1.5;margin-top:12px}
+table{width:100%;border-collapse:collapse;font-size:12px}td,th{text-align:right;padding:8px 4px;border-bottom:1px solid var(--line)}td:first-child,th:first-child{text-align:left}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
+@media(max-width:440px){.grid{gap:8px}.card{padding:13px}.big{font-size:24px}}
+</style></head>
+<body>
+<header><h1>Վարկ և Հիփոթեք</h1><p>Վարկային բեռի և եկամուտների հաշվարկման գործիք</p></header>
+<nav id="tabs">
+<button class="active" data-tab="summary">Ամփոփում</button><button data-tab="salary">Աշխատավարձ</button><button data-tab="mortgage">Հիփոթեք</button><button data-tab="loans">Այլ վարկեր</button><button data-tab="ratios">OTI / LTV</button>
+</nav>
+<main>
+<section class="panel active" id="summary">
+<div class="card"><h2>Ֆինանսական ամփոփում</h2>
+<div class="row"><span>Մաքուր աշխատավարձ</span><b id="sNet">—</b></div>
+<div class="row"><span>Հիփոթեքի ամսական վճար</span><b id="sMort">—</b></div>
+<div class="row"><span>Այլ վարկերի ամսական վճարներ</span><b id="sOther">—</b></div>
+<div class="row"><span>Ընդհանուր ամսական բեռ</span><b id="sBurden">—</b></div>
+<div class="result"><div class="muted">Վերջնական OTI</div><div class="big" id="sOti">—</div><div class="muted" id="sOtiDesc">Լրացրու տվյալները համապատասխան բաժիններում</div></div>
+<div class="result"><div class="muted">LTV</div><div class="big" id="sLtv">—</div></div>
+</div>
+<div class="card"><h3>Հաշվարկների սկզբունքներ</h3><small class="note">OTI = (հիփոթեքի ամսական վճար + այլ վարկերի ամսական վճարներ) / (մաքուր աշխատավարձ + 75,000 × (1 + 0.5 × համավարկառու))։ Համավարկառուի ցուցիչը 1 է՝ առկայության, 0՝ բացակայության դեպքում։</small></div>
+</section>
+<section class="panel" id="salary">
+<div class="card"><h2>Աշխատավարձի հաշվիչ</h2>
+<div class="field"><label>Մուտքագրվող աշխատավարձ (դրամ)</label><input id="salaryAmount" type="number" value="500000" min="0"></div>
+<div class="field"><label>Մուտքագրված գումարի տեսակը</label><select id="salaryType"><option value="gross">Համախառն (Gross)</option><option value="net">Մաքուր (Net)</option></select></div>
+<div class="grid">
+<div class="field"><label>Եկամտային հարկի դրույքաչափ</label><select id="taxRate"><option value="20">20% — սովորական</option><option value="10">10% — միայն իրավասու հատուկ դեպքերում</option></select></div>
+<div class="field"><label>Կուտակային վճար</label><select id="pension"><option value="yes">Մասնակից եմ</option><option value="no">Մասնակից չեմ</option></select></div>
+</div>
+<label class="toggle"><input id="health" type="checkbox" checked> Առողջության ապահովագրության վճարը կիրառելի է</label>
+<label class="toggle"><input id="stampExempt" type="checkbox"> Ազատված եմ դրոշմանիշային վճարից</label>
+<div class="result"><div class="muted">Մաքուր աշխատավարձ (Net)</div><div class="big" id="netSalary">—</div>
+<div class="row"><span>Համախառն աշխատավարձ</span><b id="grossSalary">—</b></div>
+<div class="row"><span>Եկամտային հարկ</span><b id="incomeTax">—</b></div>
+<div class="row"><span>Սոցիալական վճար</span><b id="socialPay">—</b></div>
+<div class="row"><span>Դրոշմանիշային վճար</span><b id="stampPay">—</b></div>
+<div class="row"><span>Առողջության ապահովագրություն</span><b id="healthPay">—</b></div>
+</div>
+<small class="note">Սա նախնական հաշվարկ է՝ 2026 թ. ընդհանուր աշխատավարձային կանոնների հիման վրա։ Հատուկ հարկային ռեժիմները, արտոնությունները, մի քանի գործատուների եկամուտները և անհատական դեպքերը կարող են փոխել արդյունքը։ Net ընտրելու դեպքում մուտքագրված մաքուր գումարն է փոխանցվում OTI-ին, հարկերի բաժանումը չի վերականգնվում։</small>
+</div></section>
+<section class="panel" id="mortgage">
+<div class="card"><h2>Հիփոթեքային հաշվիչ</h2>
+<div class="grid">
+<div class="field"><label>Գույքի արժեք (դրամ)</label><input id="property" type="number" value="30000000"></div>
+<div class="field"><label>Կանխավճար (դրամ)</label><input id="down" type="number" value="6000000"></div>
+<div class="field"><label>Տարեկան տոկոս (%)</label><input id="mortRate" type="number" value="10" step=".01"></div>
+<div class="field"><label>Ժամկետ (ամիս)</label><input id="mortTerm" type="number" value="240"></div>
+</div>
+<div class="field"><label>Մարման եղանակ</label><select id="mortMethod"><option value="annuity">Անուիտետային</option><option value="diff">Դիֆերենցված</option></select></div>
+<label class="toggle"><input id="coBorrower" type="checkbox"> Առկա է համավարկառու</label>
+<div class="result"><div class="muted">Վարկի գումար</div><div class="big" id="mortPrincipal">—</div><div class="row"><span>Ամսական վճար (առաջին ամիս)</span><b id="mortMonthly">—</b></div><div class="row"><span>Ընդհանուր տոկոսագումար</span><b id="mortInterest">—</b></div></div>
+</div></section>
+<section class="panel" id="loans">
+<div class="card"><h2>Այլ վարկեր</h2><p class="muted">Ավելացրու գործող կամ նոր վարկերը։ Ամսական վճարն ավտոմատ կհաշվարկվի և կներառվի OTI-ում։</p>
+<div id="loanList"></div><button class="add" id="addLoan">＋ Ավելացնել վարկ</button>
+<div class="result"><div class="muted">Այլ վարկերի ամսական ընդհանուր բեռ</div><div class="big" id="otherTotal">—</div></div>
+</div></section>
+<section class="panel" id="ratios">
+<div class="card"><h2>OTI և LTV</h2>
+<div class="field"><label>Համավարկառու</label><select id="coSelect"><option value="0">Չկա</option><option value="1">Կա</option></select></div>
+<div class="result"><div class="muted">OTI — պարտավորությունների հարաբերակցությունը եկամտին</div><div class="big" id="otiValue">—</div><div class="row"><span>Մաքուր աշխատավարձ</span><b id="otiSalary">—</b></div><div class="row"><span>Լրացուցիչ բազային գումար</span><b id="otiBase">—</b></div><div class="row"><span>Ամսական վարկային բեռ</span><b id="otiBurden">—</b></div><small class="note">Բանաձև՝ ամսական վարկային բեռ / (մաքուր աշխատավարձ + 75,000 × (1 + 0.5 × C))։</small></div>
+<div class="result"><div class="muted">LTV — վարկի և գրավի արժեքի հարաբերակցություն</div><div class="big" id="ltvValue">—</div><div class="row"><span>Վարկի գումար</span><b id="ltvLoan">—</b></div><div class="row"><span>Գրավի գնահատված արժեք</span><b id="ltvProperty">—</b></div></div>
+</div></section>
+<footer>Տեղային հաշվիչ · Տվյալները մնում են սարքում · Ֆինանսական/իրավական պաշտոնական եզրակացություն չէ</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id), num=id=>Math.max(0,Number($(id).value)||0);
+const fmt=n=>Number.isFinite(n)?new Intl.NumberFormat('hy-AM',{maximumFractionDigits:0}).format(Math.round(n))+' ֏':'—';
+const pct=n=>Number.isFinite(n)?(n*100).toFixed(2)+'%':'—';
+function payment(P,annual,months,method='annuity'){if(P<=0||months<=0)return 0;let r=annual/1200;if(method==='diff')return P/months+P*r; if(r===0)return P/months;return P*r/(1-Math.pow(1+r,-months));}
+let loans=[];
+function salaryCalc(){
+ let amount=num('salaryAmount'),type=$('salaryType').value,rate=num('taxRate')/100,participant=$('pension').value==='yes';
+ let gross=amount,net=amount,tax=0,social=0,stamp=0,health=0;
+ const stampEx=$('stampExempt').checked, healthOn=$('health').checked;
+ function deductions(g){
+   let t=g*rate;
+   let s=participant?(g<=500000?g*.05:Math.min(g,1125000)*.10-25000):0;
+   let st=stampEx?0:(g<=1000000?1000:15000);
+   let h=healthOn?(g<=200000?0:(g<=500000?4800:10800)):0;
+   return {t,s,st,h,net:g-t-s-st-h};
+ }
+ if(type==='gross'){let d=deductions(gross);({t:tax,s:social,st:stamp,h:health,net}=d);}
+ else { // solve gross approximately by binary search for selected net
+   let lo=amount,hi=Math.max(amount*3,amount+100000);
+   for(let i=0;i<90;i++){let mid=(lo+hi)/2;if(deductions(mid).net<amount)lo=mid;else hi=mid;}
+   gross=(lo+hi)/2;let d=deductions(gross);({t:tax,s:social,st:stamp,h:health}=d);net=amount;
+ }
+ $('netSalary').textContent=fmt(net);$('grossSalary').textContent=fmt(gross);$('incomeTax').textContent=fmt(tax);$('socialPay').textContent=fmt(social);$('stampPay').textContent=fmt(stamp);$('healthPay').textContent=fmt(health);
+ return net;
+}
+function mortgageCalc(){
+ let property=num('property'),down=num('down'),P=Math.max(0,property-down),term=num('mortTerm'),rate=num('mortRate'),method=$('mortMethod').value;
+ let m=payment(P,rate,term,method),interest=method==='annuity'?m*term-P:(P*rate/1200*(term+1)/2*term);
+ $('mortPrincipal').textContent=fmt(P);$('mortMonthly').textContent=fmt(m);$('mortInterest').textContent=fmt(Math.max(0,interest));
+ return {P,m,property};
+}
+function renderLoans(){
+ $('loanList').innerHTML='';
+ loans.forEach((l,i)=>{
+  let d=document.createElement('div');d.className='loanitem';
+  d.innerHTML=`<button class="remove" data-i="${i}">Հեռացնել</button><b>Վարկ ${i+1}</b><div class="grid"><div class="field"><label>Մայր գումար (դրամ)</label><input type="number" min="0" data-k="p" value="${l.p}"></div><div class="field"><label>Տարեկան տոկոս (%)</label><input type="number" min="0" step=".01" data-k="r" value="${l.r}"></div><div class="field"><label>Ժամկետ (ամիս)</label><input type="number" min="0" data-k="n" value="${l.n}"></div><div class="field"><label>Մարման եղանակ</label><select data-k="m"><option value="annuity" ${l.m==='annuity'?'selected':''}>Անուիտետային</option><option value="diff" ${l.m==='diff'?'selected':''}>Դիֆերենցված</option></select></div></div><div class="muted">Ամսական վճար՝ <b class="loanpay">${fmt(payment(l.p,l.r,l.n,l.m))}</b></div>`;
+  d.querySelectorAll('[data-k]').forEach(el=>el.addEventListener('input',()=>{let k=el.dataset.k;l[k]=k==='m'?el.value:Number(el.value)||0;update();}));
+  d.querySelector('.remove').addEventListener('click',()=>{loans.splice(i,1);renderLoans();update();});
+  $('loanList').appendChild(d);
+ });
+}
+function update(){
+ let net=salaryCalc(),mort=mortgageCalc(),other=loans.reduce((s,l)=>s+payment(l.p,l.r,l.n,l.m),0),burden=mort.m+other;
+ $('otherTotal').textContent=fmt(other);
+ $('sNet').textContent=fmt(net);$('sMort').textContent=fmt(mort.m);$('sOther').textContent=fmt(other);$('sBurden').textContent=fmt(burden);
+ let co=$('coSelect').value==='1'||$('coBorrower').checked?1:0,base=75000*(1+.5*co),oti=(net+base)>0?burden/(net+base):NaN;
+ $('otiValue').textContent=pct(oti);$('sOti').textContent=pct(oti);$('otiSalary').textContent=fmt(net);$('otiBase').textContent=fmt(base);$('otiBurden').textContent=fmt(burden);
+ $('sOtiDesc').textContent=Number.isFinite(oti)?'Հաշվարկված է մաքուր աշխատավարձով':'Մուտքագրիր աշխատավարձը';
+ let ltv=mort.property>0?mort.P/mort.property:NaN;
+ $('ltvValue').textContent=pct(ltv);$('sLtv').textContent=pct(ltv);$('ltvLoan').textContent=fmt(mort.P);$('ltvProperty').textContent=fmt(mort.property);
+}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===b.dataset.tab));}));
+$('addLoan').addEventListener('click',()=>{loans.push({p:1000000,r:15,n:36,m:'annuity'});renderLoans();update();});
+document.querySelectorAll('input,select').forEach(el=>el.addEventListener('input',update));
+$('coBorrower').addEventListener('change',()=>{$('coSelect').value=$('coBorrower').checked?'1':'0';update();});
+$('coSelect').addEventListener('change',()=>{$('coBorrower').checked=$('coSelect').value==='1';update();});
+renderLoans();update();
+</script></body></html>
